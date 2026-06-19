@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADORE — Sistema Completo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+  :root{--vinho:#351018;--vinho2:#4A1822;--creme:#E8D5C0;--creme2:#F5EDE3;--bg:#F9F3EC;--bg2:#fff;--bg3:#F2E9DF;--linha:#DDD0C0;--txt:#1E0A0F;--txt2:#5C3A42;--txt3:#9A7A84;--ok:#2E6844;--warn:#8B6914;--bad:#8B2A2A;}
+  *{box-sizing:border-box;margin:0;padding:0} body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:13px}
+  header{background:var(--vinho);color:var(--creme2);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(53,16,24,.18)}
+  .logo{font-family:'Playfair Display',serif;font-size:26px;letter-spacing:.18em;text-transform:uppercase}.logo span{font-size:13px;font-style:italic;color:var(--creme);margin-left:8px;letter-spacing:.2em}
+  .badge{background:rgba(255,255,255,.1);border:1px solid rgba(232,213,192,.25);padding:6px 12px;border-radius:6px;font-size:11px}
+  nav{background:var(--bg2);border-bottom:1px solid var(--linha);display:flex;gap:0;padding:0 18px;overflow:auto;box-shadow:0 1px 4px rgba(53,16,24,.06)} nav button{background:none;border:none;border-bottom:2px solid transparent;padding:14px 16px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);cursor:pointer;white-space:nowrap} nav button.ativa{color:var(--vinho);border-bottom-color:var(--vinho)}
+  main{max-width:1400px;margin:0 auto;padding:24px}.aba{display:none}.aba.ativa{display:block}
+  .titulo{font-family:'Playfair Display',serif;font-size:26px;color:var(--vinho);margin-bottom:4px}.sub{color:var(--txt3);margin-bottom:22px;font-size:12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}.card{background:var(--bg2);border:1px solid var(--linha);border-radius:12px;padding:18px;box-shadow:0 1px 5px rgba(53,16,24,.06)}.label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);font-weight:700}.valor{font-family:'Playfair Display',serif;font-size:28px;color:var(--vinho);margin-top:8px}.valor.ok{color:var(--ok)}.valor.warn{color:var(--warn)}
+  .barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.barra input,.barra select,.form input,.form select{background:var(--bg2);border:1px solid var(--linha);border-radius:8px;padding:10px 12px;font:inherit;outline:none;color:var(--txt)}.barra input{min-width:200px;flex:1}.barra input:focus,.form input:focus,.form select:focus{border-color:var(--vinho)}
+  .wrap{overflow-x:auto;border:1px solid var(--linha);border-radius:12px;background:var(--bg2);box-shadow:0 2px 10px rgba(53,16,24,.07)} table{width:100%;border-collapse:collapse;font-size:12px} thead{background:var(--vinho)} th,td{padding:11px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(221,208,192,.65)} th{color:var(--creme2);font-size:10px;letter-spacing:.1em;text-transform:uppercase} td{color:var(--txt2)} tr:last-child td{border-bottom:none}
+  .btn{background:none;border:1px solid var(--linha);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:12px;font-weight:600;color:var(--txt2)} .btn:hover{border-color:var(--vinho);color:var(--vinho)} .btn.sm{padding:5px 10px;font-size:11px}.btn.danger:hover{border-color:var(--bad);color:var(--bad)} .btnp{background:var(--vinho);border:none;color:var(--creme2);padding:12px 22px;border-radius:8px;cursor:pointer;font-weight:700;box-shadow:0 2px 8px rgba(53,16,24,.16)}.btnp:hover{background:var(--vinho2)}
+  .form{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(53,16,24,.08);max-width:960px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.grp{display:flex;flex-direction:column;gap:6px}.grp label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);font-weight:700}
+  .prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--linha);border-radius:10px;overflow:hidden;margin-top:18px}.pv{background:var(--bg2);padding:14px}.pv .l{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);font-weight:700}.pv .v{font-family:'Playfair Display',serif;font-size:19px;color:var(--txt2);margin-top:6px}.pv.d .v{color:var(--vinho)}.pv.g .v{color:var(--ok)}
+  .relgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.rel{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:22px;box-shadow:0 1px 6px rgba(53,16,24,.06)}.rel h3{font-family:'Playfair Display',serif;color:var(--vinho);font-size:18px;font-weight:400;margin-bottom:14px}.rl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(221,208,192,.7);font-size:12px}.rl:last-child{border-bottom:none}.rl .k{color:var(--txt2)}.rl .v{font-weight:700;color:var(--txt)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.04em}.pill.venda{background:#E6F0E9;color:var(--ok)}.pill.estorno{background:#F3E3E3;color:var(--bad)}.pill.cadastro{background:var(--bg3);color:var(--txt2)}.pill.pix{background:#E6F0E9;color:var(--ok)}.pill.cartao{background:#EDE6F0;color:#5B2A6B}.pill.dinheiro{background:#F5EDE0;color:var(--warn)}
+  .tagstk{display:inline-block;background:var(--bg3);border:1px solid var(--linha);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;color:var(--vinho)}.tagstk.zero{background:#F3E3E3;color:var(--bad);border-color:#E3C5C5}
+  .sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm 4mm;margin-top:8mm;align-items:start}.tag{width:62mm;height:25mm;box-sizing:border-box;border:.2mm solid #351018;border-radius:2mm;padding:1.4mm 1.8mm;display:flex;flex-direction:column;justify-content:space-between;background:#fff;color:#1E0A0F;overflow:hidden;break-inside:avoid}.brand{font-family:'Times New Roman',serif;font-size:7pt;letter-spacing:.18em;color:#351018;text-align:center;line-height:1}.name{font-size:6.1pt;line-height:1.05;color:#5C3A42;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row{display:flex;justify-content:space-between;align-items:end;gap:2mm}.price{font-family:'Times New Roman',serif;font-size:10.2pt;font-weight:700;color:#351018;white-space:nowrap}.code{font-size:8.4pt;font-weight:700;letter-spacing:.08em;color:#1E0A0F;text-align:right;white-space:nowrap}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top{padding:12px;border-bottom:1px solid #eee}.hint{margin-top:8px;font-size:11px;color:#555}
+  .modalbg{display:none;position:fixed;inset:0;background:rgba(30,10,15,.55);z-index:50;align-items:center;justify-content:center;padding:20px}.modalbg.on{display:flex}.modal{background:var(--bg2);border-radius:16px;padding:26px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(53,16,24,.3)}.modal h3{font-family:'Playfair Display',serif;color:var(--vinho);font-size:22px;margin-bottom:6px}.modal .mp{color:var(--txt3);font-size:12px;margin-bottom:18px}.mrow{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  .empty{padding:40px;text-align:center;color:var(--txt3);font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--linha);border-radius:8px;overflow:hidden}.seg button{background:var(--bg2);border:none;padding:9px 14px;font:inherit;font-size:12px;font-weight:600;color:var(--txt3);cursor:pointer}.seg button.on{background:var(--vinho);color:var(--creme2)}
+  @page { size: A4; margin: 8mm; }
+  @media print {.top,header,nav{display:none}body{margin:0}main{padding:0}.aba:not(#aba-etiquetas){display:none!important}.sheet{margin-top:0;gap:2mm 4mm}.tag{border:.2mm solid #351018}}
+</style>
+</head>
+<body>
+<header><div class="logo">ADORE<span>joias</span></div><div class="badge" id="badge-loja">Sistema Completo</div></header>
+<nav>
+  <button class="ativa" onclick="irPara('dashboard')">Dashboard</button>
+  <button onclick="irPara('estoque')">Estoque</button>
+  <button onclick="irPara('cadastro')">+ Nova Peça</button>
+  <button onclick="irPara('caixa')">Caixa</button>
+  <button onclick="irPara('historico')">Histórico</button>
+  <button onclick="irPara('etiquetas')">Etiquetas</button>
+  <button onclick="irPara('relatorio')">Relatório</button>
+  <button onclick="irPara('configuracoes')">Configurações</button>
+</nav>
+<main>
+
+<!-- DASHBOARD -->
+<div id="aba-dashboard" class="aba ativa">
+  <div class="titulo">Visão Geral</div><div class="sub">Estoque, vendas e lucro da ADORE.</div>
+  <div class="cards">
+    <div class="card"><div class="label">Peças em estoque</div><div class="valor" id="dash-total">0</div></div>
+    <div class="card"><div class="label">Valor do estoque</div><div class="valor" id="dash-estoque">R$ 0</div></div>
+    <div class="card"><div class="label">Vendas no mês</div><div class="valor ok" id="dash-vendas-mes">R$ 0</div></div>
+    <div class="card"><div class="label">Lucro no mês</div><div class="valor ok" id="dash-lucro-mes">R$ 0</div></div>
+    <div class="card"><div class="label">Peças sem estoque</div><div class="valor warn" id="dash-zerados">0</div></div>
+  </div>
+</div>
+
+<!-- ESTOQUE -->
+<div id="aba-estoque" class="aba">
+  <div class="titulo">Estoque</div><div class="sub">Peças cadastradas, quantidade e preços</div>
+  <div class="barra">
+    <input id="busca" placeholder="Buscar por código, nome ou categoria..." oninput="renderTabela()">
+    <button class="btn" onclick="exportarCSV('estoque')">Exportar estoque</button>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Qtd</th><th>Custo</th><th>Pix</th><th>Cartão</th><th>Ações</th></tr></thead>
+    <tbody id="tabela-body"></tbody>
+  </table></div>
+</div>
+
+<!-- CADASTRO -->
+<div id="aba-cadastro" class="aba">
+  <div class="titulo" id="cad-titulo">Cadastro</div><div class="sub">Informe o custo — o preço sai automático pela regra de cartão/Pix</div>
+  <div class="form">
+    <div class="grid">
+      <div class="grp"><label>Código</label><input id="f-codigo" placeholder="BC002731"></div>
+      <div class="grp"><label>Nome personalizado</label><input id="f-nome" placeholder="Brinco Joaninha Zirc"></div>
+      <div class="grp"><label>Categoria</label><select id="f-cat"><option>Brinco</option><option>Colar</option><option>Choker</option><option>Argola</option><option>Pulseira</option><option>Anel</option><option>Ear Cuff</option><option>Conjunto</option></select></div>
+      <div class="grp"><label>Quantidade</label><input id="f-qtd" type="number" min="0" value="1"></div>
+      <div class="grp"><label>Custo da peça (R$)</label><input id="f-custo" placeholder="0,00" oninput="previewPreco()"></div>
+    </div>
+    <div class="prev">
+      <div class="pv"><div class="l">Custo</div><div class="v" id="pv-custo">R$ 0,00</div></div>
+      <div class="pv g"><div class="l">Preço Pix</div><div class="v" id="pv-pix">R$ 0,00</div></div>
+      <div class="pv d"><div class="l">Preço Cartão</div><div class="v" id="pv-cartao">R$ 0,00</div></div>
+      <div class="pv"><div class="l">Lucro (Pix)</div><div class="v" id="pv-lucro">R$ 0,00</div></div>
+    </div>
+    <div class="mrow" style="justify-content:flex-start">
+      <button class="btnp" onclick="salvarPeca()" style="margin-top:18px">Salvar peça</button>
+      <button class="btn" id="cad-cancelar" onclick="cancelarEdicao()" style="margin-top:18px;display:none">Cancelar edição</button>
+    </div>
+  </div>
+</div>
+
+<!-- CAIXA -->
+<div id="aba-caixa" class="aba">
+  <div class="titulo">Caixa</div><div class="sub">Registre vendas — a baixa no estoque é automática</div>
+  <div class="form" style="max-width:680px">
+    <div class="grid">
+      <div class="grp"><label>Peça</label><select id="cx-peca" onchange="caixaPreview()"></select></div>
+      <div class="grp"><label>Quantidade</label><input id="cx-qtd" type="number" min="1" value="1" oninput="caixaPreview()"></div>
+      <div class="grp"><label>Forma de pagamento</label>
+        <select id="cx-forma" onchange="caixaPreview()"><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="dinheiro">Dinheiro</option></select>
+      </div>
+    </div>
+    <div class="prev" style="grid-template-columns:repeat(2,1fr)">
+      <div class="pv g"><div class="l">Total da venda</div><div class="v" id="cx-total">R$ 0,00</div></div>
+      <div class="pv"><div class="l">Estoque após venda</div><div class="v" id="cx-restante">—</div></div>
+    </div>
+    <button class="btnp" onclick="registrarVenda()" style="margin-top:18px">Registrar venda</button>
+  </div>
+  <div style="margin-top:26px"><div class="titulo" style="font-size:18px">Vendas de hoje</div></div>
+  <div class="wrap" style="margin-top:12px"><table>
+    <thead><tr><th>Hora</th><th>Peça</th><th>Qtd</th><th>Forma</th><th>Total</th></tr></thead>
+    <tbody id="caixa-hoje"></tbody>
+  </table></div>
+</div>
+
+<!-- HISTÓRICO -->
+<div id="aba-historico" class="aba">
+  <div class="titulo">Histórico</div><div class="sub">Todas as movimentações — vendas, estornos e cadastros</div>
+  <div class="barra">
+    <div class="seg">
+      <button class="on" onclick="filtroHist('todos',this)">Todos</button>
+      <button onclick="filtroHist('venda',this)">Vendas</button>
+      <button onclick="filtroHist('estorno',this)">Estornos</button>
+      <button onclick="filtroHist('cadastro',this)">Cadastros</button>
+    </div>
+    <button class="btn" onclick="exportarCSV('historico')">Exportar histórico</button>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th>Data/Hora</th><th>Tipo</th><th>Peça</th><th>Qtd</th><th>Forma</th><th>Valor</th><th>Ações</th></tr></thead>
+    <tbody id="hist-body"></tbody>
+  </table></div>
+</div>
+
+<!-- ETIQUETAS -->
+<div id="aba-etiquetas" class="aba">
+  <div class="titulo">Etiquetas</div><div class="sub">Layout vertical de impressão (62mm × 25mm)</div>
+  <div class="top"><div class="controls">
+    <button class="btn" onclick="carregarDoSistema()">Puxar do sistema</button>
+    <button class="btn" onclick="adicionarExemplo()">Adicionar exemplo</button>
+    <button class="btn" onclick="window.print()">Imprimir</button>
+    <button class="btn danger" onclick="limparEtiquetas()">Limpar</button>
+  </div>
+  <div class="hint">Cada etiqueta sai 62mm × 25mm, duas por linha. O preço impresso é o de Pix.</div></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- RELATÓRIO -->
+<div id="aba-relatorio" class="aba">
+  <div class="titulo">Relatório</div><div class="sub">Resumo do estoque e das vendas</div>
+  <div class="barra"><button class="btn" onclick="exportarCSV('tudo')">Exportar tudo (CSV)</button></div>
+  <div class="relgrid">
+    <div class="rel"><h3>Estoque</h3>
+      <div class="rl"><span class="k">Total de peças (un.)</span><span class="v" id="rel-total">0</span></div>
+      <div class="rl"><span class="k">Itens cadastrados</span><span class="v" id="rel-itens">0</span></div>
+      <div class="rl"><span class="k">Valor de venda (Pix)</span><span class="v" id="rel-valor">R$ 0</span></div>
+      <div class="rl"><span class="k">Custo total</span><span class="v" id="rel-custo">R$ 0</span></div>
+      <div class="rl"><span class="k">Lucro potencial</span><span class="v" id="rel-lucropot">R$ 0</span></div>
+    </div>
+    <div class="rel"><h3>Vendas (total)</h3>
+      <div class="rl"><span class="k">Nº de vendas</span><span class="v" id="rel-nvendas">0</span></div>
+      <div class="rl"><span class="k">Faturamento</span><span class="v" id="rel-fat">R$ 0</span></div>
+      <div class="rl"><span class="k">Lucro realizado</span><span class="v" id="rel-lucroreal">R$ 0</span></div>
+      <div class="rl"><span class="k">Ticket médio</span><span class="v" id="rel-ticket">R$ 0</span></div>
+    </div>
+    <div class="rel"><h3>Por forma de pagamento</h3>
+      <div class="rl"><span class="k">Pix</span><span class="v" id="rel-pix">R$ 0</span></div>
+      <div class="rl"><span class="k">Cartão</span><span class="v" id="rel-cartao">R$ 0</span></div>
+      <div class="rl"><span class="k">Dinheiro</span><span class="v" id="rel-dinheiro">R$ 0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div id="aba-configuracoes" class="aba">
+  <div class="titulo">Configurações</div><div class="sub">Loja e regra de preços</div>
+  <div class="form">
+    <div class="grid">
+      <div class="grp"><label>Nome da loja</label><input id="cfg-loja" value="ADORE"></div>
+      <div class="grp"><label>Margem de lucro sobre o custo (%)</label><input id="cfg-margem" type="number" min="0" value="100"></div>
+      <div class="grp"><label>Taxa da maquininha de cartão (%)</label><input id="cfg-cartao" type="number" min="0" step="0.1" value="4.99"></div>
+      <div class="grp"><label>Desconto no Pix (%)</label><input id="cfg-pix" type="number" min="0" step="0.1" value="0"></div>
+      <div class="grp"><label>Arredondar preço final para</label>
+        <select id="cfg-arred"><option value="0">Não arredondar</option><option value="0.9" selected>Terminar em ,90</option><option value="0.99">Terminar em ,99</option><option value="1">Inteiro mais próximo</option></select>
+      </div>
+    </div>
+    <div class="hint" style="color:var(--txt2);margin-top:14px">
+      <b>Como funciona:</b> Preço-base = custo + margem%. O <b>Pix</b> aplica o desconto sobre o preço-base.
+      O <b>Cartão</b> soma a taxa da maquininha sobre o preço-base, pra você não perder a margem na taxa. Tudo é recalculado quando você salva.
+    </div>
+    <button class="btnp" onclick="salvarConfig()" style="margin-top:18px">Salvar configurações</button>
+  </div>
+  <div class="form" style="margin-top:18px">
+    <h3 style="font-family:'Playfair Display',serif;color:var(--vinho);font-size:18px;font-weight:400;margin-bottom:6px">Backup dos dados</h3>
+    <div class="hint" style="color:var(--txt2);margin-bottom:14px">Como os dados ficam salvos só neste navegador, baixe um backup de vez em quando. Pra restaurar, escolha o arquivo .json.</div>
+    <div class="controls">
+      <button class="btn" onclick="backupJSON()">Baixar backup (.json)</button>
+      <label class="btn" style="cursor:pointer">Restaurar backup<input type="file" accept=".json" onchange="restaurarJSON(event)" style="display:none"></label>
+      <button class="btn danger" onclick="zerarTudo()">Apagar tudo</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="modalbg" id="modalbg">
+  <div class="modal">
+    <h3 id="modal-titulo">Confirmar</h3>
+    <p class="mp" id="modal-texto"></p>
+    <div class="mrow">
+      <button class="btn" onclick="fecharModal()">Cancelar</button>
+      <button class="btnp" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Estado ---------- */
+let pecas = JSON.parse(localStorage.getItem('sj_pecas')||'[]');
+let vendas = JSON.parse(localStorage.getItem('sj_vendas')||'[]');
+let historico = JSON.parse(localStorage.getItem('sj_historico')||'[]');
+let cfg = JSON.parse(localStorage.getItem('sj_cfg')||'{}');
+let editandoId = null;
+let filtroHistAtual = 'todos';
+
+/* Migração da base antiga: garante qtd, custo e id em peças existentes */
+pecas.forEach(p=>{
+  if(p.id===undefined) p.id = uid();
+  if(p.qtd===undefined) p.qtd = 1;
+  if(p.custo===undefined){
+    // se só tinha preco_final, estima o custo a partir da margem padrão
+    const m = (cfg.margem!==undefined?cfg.margem:100)/100;
+    p.custo = p.preco_final ? +(p.preco_final/(1+m)).toFixed(2) : 0;
+  }
+});
+salvarStorage();
+
+/* ---------- Utilitários ---------- */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function salvarStorage(){
+  localStorage.setItem('sj_pecas',JSON.stringify(pecas));
+  localStorage.setItem('sj_vendas',JSON.stringify(vendas));
+  localStorage.setItem('sj_historico',JSON.stringify(historico));
+  localStorage.setItem('sj_cfg',JSON.stringify(cfg));
+}
+function num(v){return parseFloat(String(v||'').replace(/\./g,'').replace(',','.'))||0;}
+function precoFmt(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
+function nomePersonalizado(p){return p.nome_personalizado || p.nome || p.descricao || 'Peça ADORE';}
+function getCfg(){return{margem:cfg.margem!==undefined?cfg.margem:100,cartao:cfg.cartao!==undefined?cfg.cartao:4.99,pix:cfg.pix!==undefined?cfg.pix:0,arred:cfg.arred!==undefined?cfg.arred:'0.9',loja:cfg.loja||'ADORE'};}
+function arredondar(v,modo){
+  if(modo==='0'||modo===0) return +v.toFixed(2);
+  if(modo==='1') return Math.round(v);
+  const term = modo==='0.99'?0.99:0.90;
+  return Math.floor(v)+term < v ? Math.ceil(v)+term : Math.floor(v)+term;
+}
+/* calcula preços a partir do custo */
+function calcPrecos(custo){
+  const c=getCfg();
+  const base = custo*(1+c.margem/100);
+  let pix = base*(1-c.pix/100);
+  let cartao = base*(1+c.cartao/100);
+  pix=arredondar(pix,c.arred); cartao=arredondar(cartao,c.arred);
+  return{base:+base.toFixed(2),pix:+pix.toFixed(2),cartao:+cartao.toFixed(2)};
+}
+function precoPix(p){return p.preco_pix!==undefined?p.preco_pix:(p.preco_final||calcPrecos(p.custo||0).pix);}
+function precoCartao(p){return p.preco_cartao!==undefined?p.preco_cartao:calcPrecos(p.custo||0).cartao;}
+
+/* ---------- Navegação ---------- */
+const ABAS=['dashboard','estoque','cadastro','caixa','historico','etiquetas','relatorio','configuracoes'];
+function irPara(a){
+  document.querySelectorAll('.aba').forEach(x=>x.classList.remove('ativa'));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('ativa'));
+  document.getElementById('aba-'+a).classList.add('ativa');
+  const idx=ABAS.indexOf(a);
+  const btns=document.querySelectorAll('nav button');
+  if(btns[idx])btns[idx].classList.add('ativa');
+  if(a==='dashboard')renderDashboard();
+  if(a==='estoque')renderTabela();
+  if(a==='caixa'){preencherSelectCaixa();renderCaixaHoje();caixaPreview();}
+  if(a==='historico')renderHistorico();
+  if(a==='relatorio')renderRelatorio();
+}
+
+/* ---------- Cadastro ---------- */
+function previewPreco(){
+  const custo=num(document.getElementById('f-custo').value);
+  const pr=calcPrecos(custo);
+  document.getElementById('pv-custo').textContent=precoFmt(custo);
+  document.getElementById('pv-pix').textContent=precoFmt(pr.pix);
+  document.getElementById('pv-cartao').textContent=precoFmt(pr.cartao);
+  document.getElementById('pv-lucro').textContent=precoFmt(pr.pix-custo);
+}
+function salvarPeca(){
+  const codigo=document.getElementById('f-codigo').value.trim();
+  const nome=document.getElementById('f-nome').value.trim();
+  const custo=num(document.getElementById('f-custo').value);
+  const cat=document.getElementById('f-cat').value;
+  const qtd=parseInt(document.getElementById('f-qtd').value)||0;
+  if(!codigo||!nome)return toast('Preencha código e nome.');
+  const pr=calcPrecos(custo);
+  if(editandoId){
+    const p=pecas.find(x=>x.id===editandoId);
+    Object.assign(p,{cod_loja:codigo,nome_personalizado:nome,descricao:nome,categoria:cat,qtd,custo,preco_pix:pr.pix,preco_cartao:pr.cartao,preco_final:pr.pix});
+    addHist('cadastro',p,0,'',0,'Peça editada');
+  }else{
+    const p={id:uid(),cod_loja:codigo,nome_personalizado:nome,descricao:nome,categoria:cat,qtd,custo,preco_pix:pr.pix,preco_cartao:pr.cartao,preco_final:pr.pix};
+    pecas.push(p);
+    addHist('cadastro',p,qtd,'',0,'Peça cadastrada');
+  }
+  salvarStorage();limparForm();renderDashboard();renderTabela();
+  toast(editandoId?'Peça atualizada!':'Peça salva!');
+  editandoId=null;document.getElementById('cad-titulo').textContent='Cadastro';document.getElementById('cad-cancelar').style.display='none';
+}
+function limparForm(){['f-codigo','f-nome','f-custo'].forEach(i=>document.getElementById(i).value='');document.getElementById('f-qtd').value='1';previewPreco();}
+function editarPeca(id){
+  const p=pecas.find(x=>x.id===id);if(!p)return;
+  editandoId=id;
+  document.getElementById('f-codigo').value=p.cod_loja;
+  document.getElementById('f-nome').value=nomePersonalizado(p);
+  document.getElementById('f-cat').value=p.categoria||'Brinco';
+  document.getElementById('f-qtd').value=p.qtd;
+  document.getElementById('f-custo').value=String(p.custo||0).replace('.',',');
+  document.getElementById('cad-titulo').textContent='Editar peça';
+  document.getElementById('cad-cancelar').style.display='inline-block';
+  previewPreco();irPara('cadastro');
+}
+function cancelarEdicao(){editandoId=null;limparForm();document.getElementById('cad-titulo').textContent='Cadastro';document.getElementById('cad-cancelar').style.display='none';}
+function excluirPeca(id){
+  const p=pecas.find(x=>x.id===id);if(!p)return;
+  confirmar('Excluir peça','Remover "'+nomePersonalizado(p)+'" do estoque? As vendas já registradas continuam no histórico.',()=>{
+    pecas=pecas.filter(x=>x.id!==id);salvarStorage();renderTabela();renderDashboard();toast('Peça excluída.');
+  });
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const unidades=pecas.reduce((a,p)=>a+(p.qtd||0),0);
+  const valorEstoque=pecas.reduce((a,p)=>a+precoPix(p)*(p.qtd||0),0);
+  const zerados=pecas.filter(p=>(p.qtd||0)<=0).length;
+  const agora=new Date(),mes=agora.getMonth(),ano=agora.getFullYear();
+  const vmes=vendas.filter(v=>{const d=new Date(v.data);return d.getMonth()===mes&&d.getFullYear()===ano;});
+  const fatMes=vmes.reduce((a,v)=>a+v.total,0);
+  const lucroMes=vmes.reduce((a,v)=>a+(v.total-v.custoTotal),0);
+  document.getElementById('dash-total').textContent=unidades;
+  document.getElementById('dash-estoque').textContent=precoFmt(valorEstoque);
+  document.getElementById('dash-vendas-mes').textContent=precoFmt(fatMes);
+  document.getElementById('dash-lucro-mes').textContent=precoFmt(lucroMes);
+  document.getElementById('dash-zerados').textContent=zerados;
+}
+
+/* ---------- Estoque ---------- */
+function renderTabela(){
+  const q=(document.getElementById('busca').value||'').toLowerCase();
+  const body=document.getElementById('tabela-body');
+  const list=pecas.filter(p=>!q||[p.cod_loja,nomePersonalizado(p),p.categoria].join(' ').toLowerCase().includes(q));
+  body.innerHTML=list.map(p=>`<tr>
+    <td><b>${p.cod_loja}</b></td>
+    <td>${nomePersonalizado(p)}</td>
+    <td>${p.categoria||'—'}</td>
+    <td><span class="tagstk ${(p.qtd||0)<=0?'zero':''}">${p.qtd||0}</span></td>
+    <td>${precoFmt(p.custo)}</td>
+    <td>${precoFmt(precoPix(p))}</td>
+    <td>${precoFmt(precoCartao(p))}</td>
+    <td>
+      <button class="btn sm" onclick="addEtiqueta('${p.id}')">Etiqueta</button>
+      <button class="btn sm" onclick="editarPeca('${p.id}')">Editar</button>
+      <button class="btn sm danger" onclick="excluirPeca('${p.id}')">Excluir</button>
+    </td></tr>`).join('')||'<tr><td colspan="8"><div class="empty">Sem peças cadastradas ainda.</div></td></tr>';
+}
+
+/* ---------- Caixa ---------- */
+function preencherSelectCaixa(){
+  const sel=document.getElementById('cx-peca');
+  const disp=pecas.filter(p=>(p.qtd||0)>0);
+  sel.innerHTML=disp.map(p=>`<option value="${p.id}">${p.cod_loja} — ${nomePersonalizado(p)} (${p.qtd} em estoque)</option>`).join('')||'<option value="">Sem peças em estoque</option>';
+}
+function caixaPreview(){
+  const p=pecas.find(x=>x.id===document.getElementById('cx-peca').value);
+  const qtd=parseInt(document.getElementById('cx-qtd').value)||0;
+  const forma=document.getElementById('cx-forma').value;
+  if(!p){document.getElementById('cx-total').textContent='R$ 0,00';document.getElementById('cx-restante').textContent='—';return;}
+  const unit=forma==='cartao'?precoCartao(p):precoPix(p);
+  document.getElementById('cx-total').textContent=precoFmt(unit*qtd);
+  document.getElementById('cx-restante').textContent=((p.qtd||0)-qtd)+' un.';
+}
+function registrarVenda(){
+  const p=pecas.find(x=>x.id===document.getElementById('cx-peca').value);
+  const qtd=parseInt(document.getElementById('cx-qtd').value)||0;
+  const forma=document.getElementById('cx-forma').value;
+  if(!p)return toast('Selecione uma peça.');
+  if(qtd<=0)return toast('Quantidade inválida.');
+  if(qtd>(p.qtd||0))return toast('Estoque insuficiente ('+(p.qtd||0)+' un.).');
+  const unit=forma==='cartao'?precoCartao(p):precoPix(p);
+  const total=+(unit*qtd).toFixed(2);
+  const custoTotal=+((p.custo||0)*qtd).toFixed(2);
+  const venda={id:uid(),data:new Date().toISOString(),pecaId:p.id,cod:p.cod_loja,nome:nomePersonalizado(p),qtd,forma,unit,total,custoTotal,estornada:false};
+  vendas.push(venda);
+  p.qtd=(p.qtd||0)-qtd;
+  addHist('venda',p,qtd,forma,total,'Venda registrada',venda.id);
+  salvarStorage();
+  preencherSelectCaixa();renderCaixaHoje();caixaPreview();renderDashboard();
+  toast('Venda registrada: '+precoFmt(total));
+}
+function renderCaixaHoje(){
+  const hoje=new Date().toDateString();
+  const list=vendas.filter(v=>!v.estornada&&new Date(v.data).toDateString()===hoje);
+  document.getElementById('caixa-hoje').innerHTML=list.map(v=>`<tr>
+    <td>${new Date(v.data).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td>
+    <td>${v.nome}</td><td>${v.qtd}</td>
+    <td><span class="pill ${v.forma}">${v.forma}</span></td>
+    <td><b>${precoFmt(v.total)}</b></td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">Nenhuma venda hoje ainda.</div></td></tr>';
+}
+
+/* ---------- Histórico + Estorno ---------- */
+function addHist(tipo,p,qtd,forma,valor,obs,vendaId){
+  historico.unshift({id:uid(),data:new Date().toISOString(),tipo,cod:p?p.cod_loja:'',nome:p?nomePersonalizado(p):'',qtd,forma,valor,obs,vendaId:vendaId||null});
+}
+function filtroHist(t,btn){filtroHistAtual=t;document.querySelectorAll('#aba-historico .seg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderHistorico();}
+function renderHistorico(){
+  const list=historico.filter(h=>filtroHistAtual==='todos'||h.tipo===filtroHistAtual);
+  document.getElementById('hist-body').innerHTML=list.map(h=>{
+    const podeEstornar=h.tipo==='venda'&&h.vendaId&&!(vendas.find(v=>v.id===h.vendaId)||{}).estornada;
+    return `<tr>
+      <td>${new Date(h.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+      <td><span class="pill ${h.tipo}">${h.tipo}</span></td>
+      <td>${h.nome||'—'}</td><td>${h.qtd||'—'}</td>
+      <td>${h.forma?`<span class="pill ${h.forma}">${h.forma}</span>`:'—'}</td>
+      <td>${h.valor?precoFmt(h.valor):'—'}</td>
+      <td>${podeEstornar?`<button class="btn sm danger" onclick="estornar('${h.vendaId}')">Estornar</button>`:(h.obs||'—')}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="7"><div class="empty">Sem movimentações.</div></td></tr>';
+}
+function estornar(vendaId){
+  const v=vendas.find(x=>x.id===vendaId);if(!v||v.estornada)return;
+  confirmar('Estornar venda','Devolver '+v.qtd+'x "'+v.nome+'" ao estoque e cancelar a venda de '+precoFmt(v.total)+'?',()=>{
+    v.estornada=true;
+    const p=pecas.find(x=>x.id===v.pecaId);
+    if(p)p.qtd=(p.qtd||0)+v.qtd; // devolve ao estoque
+    addHist('estorno',{cod_loja:v.cod,nome_personalizado:v.nome},v.qtd,v.forma,v.total,'Venda estornada',null);
+    salvarStorage();renderHistorico();renderCaixaHoje();renderDashboard();renderTabela();
+    toast('Venda estornada e estoque devolvido.');
+  });
+}
+
+/* ---------- Etiquetas ---------- */
+function etiquetaHtml(nome,codigo,preco){return `<div class="tag"><div class="brand">${getCfg().loja}</div><div class="name">${nome}</div><div class="row"><div class="price">${preco}</div><div class="code">${codigo}</div></div></div>`;}
+function addEtiqueta(id){const p=pecas.find(x=>x.id===id);if(!p)return;document.getElementById('sheet').insertAdjacentHTML('beforeend',etiquetaHtml(nomePersonalizado(p),p.cod_loja,precoFmt(precoPix(p))));irPara('etiquetas');}
+function carregarDoSistema(){document.getElementById('sheet').innerHTML='';pecas.forEach(p=>{for(let i=0;i<Math.max(1,p.qtd||1);i++)document.getElementById('sheet').insertAdjacentHTML('beforeend',etiquetaHtml(nomePersonalizado(p),p.cod_loja,precoFmt(precoPix(p))));});}
+function adicionarExemplo(){document.getElementById('sheet').insertAdjacentHTML('beforeend',etiquetaHtml('Brinco Joaninha Zirc','BC002731','R$ 49,90'));}
+function limparEtiquetas(){document.getElementById('sheet').innerHTML='';}
+
+/* ---------- Relatório ---------- */
+function renderRelatorio(){
+  const unidades=pecas.reduce((a,p)=>a+(p.qtd||0),0);
+  const valor=pecas.reduce((a,p)=>a+precoPix(p)*(p.qtd||0),0);
+  const custo=pecas.reduce((a,p)=>a+(p.custo||0)*(p.qtd||0),0);
+  document.getElementById('rel-total').textContent=unidades;
+  document.getElementById('rel-itens').textContent=pecas.length;
+  document.getElementById('rel-valor').textContent=precoFmt(valor);
+  document.getElementById('rel-custo').textContent=precoFmt(custo);
+  document.getElementById('rel-lucropot').textContent=precoFmt(valor-custo);
+  const vv=vendas.filter(v=>!v.estornada);
+  const fat=vv.reduce((a,v)=>a+v.total,0);
+  const lucro=vv.reduce((a,v)=>a+(v.total-v.custoTotal),0);
+  document.getElementById('rel-nvendas').textContent=vv.length;
+  document.getElementById('rel-fat').textContent=precoFmt(fat);
+  document.getElementById('rel-lucroreal').textContent=precoFmt(lucro);
+  document.getElementById('rel-ticket').textContent=precoFmt(vv.length?fat/vv.length:0);
+  const porForma=f=>vv.filter(v=>v.forma===f).reduce((a,v)=>a+v.total,0);
+  document.getElementById('rel-pix').textContent=precoFmt(porForma('pix'));
+  document.getElementById('rel-cartao').textContent=precoFmt(porForma('cartao'));
+  document.getElementById('rel-dinheiro').textContent=precoFmt(porForma('dinheiro'));
+}
+
+/* ---------- Exportações ---------- */
+function baixar(nome,conteudo){const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(conteudo);a.download=nome;a.click();}
+function exportarCSV(tipo){
+  if(tipo==='estoque'){
+    const csv=['codigo;nome;categoria;quantidade;custo;preco_pix;preco_cartao',
+      ...pecas.map(p=>`"${p.cod_loja}";"${nomePersonalizado(p)}";"${p.categoria||''}";${p.qtd||0};${(p.custo||0).toFixed(2)};${precoPix(p).toFixed(2)};${precoCartao(p).toFixed(2)}`)].join('\n');
+    baixar('adore_estoque.csv',csv);
+  }else if(tipo==='historico'){
+    const csv=['data;tipo;codigo;nome;quantidade;forma;valor;obs',
+      ...historico.map(h=>`"${new Date(h.data).toLocaleString('pt-BR')}";"${h.tipo}";"${h.cod||''}";"${h.nome||''}";${h.qtd||0};"${h.forma||''}";${(h.valor||0).toFixed(2)};"${h.obs||''}"`)].join('\n');
+    baixar('adore_historico.csv',csv);
+  }else{
+    const csv=[
+      '=== ESTOQUE ===','codigo;nome;categoria;quantidade;custo;preco_pix;preco_cartao',
+      ...pecas.map(p=>`"${p.cod_loja}";"${nomePersonalizado(p)}";"${p.categoria||''}";${p.qtd||0};${(p.custo||0).toFixed(2)};${precoPix(p).toFixed(2)};${precoCartao(p).toFixed(2)}`),
+      '','=== VENDAS ===','data;codigo;nome;quantidade;forma;valor_unit;total;custo_total;estornada',
+      ...vendas.map(v=>`"${new Date(v.data).toLocaleString('pt-BR')}";"${v.cod}";"${v.nome}";${v.qtd};"${v.forma}";${v.unit.toFixed(2)};${v.total.toFixed(2)};${v.custoTotal.toFixed(2)};${v.estornada?'sim':'nao'}`)
+    ].join('\n');
+    baixar('adore_completo.csv',csv);
+  }
+}
+function backupJSON(){const blob={pecas,vendas,historico,cfg,export:new Date().toISOString()};const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(blob,null,2));a.download='adore_backup.json';a.click();}
+function restaurarJSON(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);
+    confirmar('Restaurar backup','Isso substitui todos os dados atuais pelos do arquivo. Continuar?',()=>{
+      pecas=d.pecas||[];vendas=d.vendas||[];historico=d.historico||[];cfg=d.cfg||{};
+      salvarStorage();carregar();toast('Backup restaurado!');
+    });
+  }catch(err){toast('Arquivo inválido.');}};
+  r.readAsText(f);
+}
+function zerarTudo(){confirmar('Apagar tudo','Isso remove peças, vendas e histórico deste navegador. Não dá pra desfazer. Tem certeza?',()=>{
+  pecas=[];vendas=[];historico=[];salvarStorage();carregar();toast('Dados apagados.');});}
+
+/* ---------- Config ---------- */
+function salvarConfig(){
+  cfg={
+    loja:document.getElementById('cfg-loja').value.trim()||'ADORE',
+    margem:parseFloat(document.getElementById('cfg-margem').value)||0,
+    cartao:parseFloat(document.getElementById('cfg-cartao').value)||0,
+    pix:parseFloat(document.getElementById('cfg-pix').value)||0,
+    arred:document.getElementById('cfg-arred').value
+  };
+  // recalcula preços de todas as peças com a regra nova
+  pecas.forEach(p=>{const pr=calcPrecos(p.custo||0);p.preco_pix=pr.pix;p.preco_cartao=pr.cartao;p.preco_final=pr.pix;});
+  salvarStorage();aplicarCfgUI();renderTabela();renderDashboard();
+  toast('Configurações salvas e preços atualizados!');
+}
+function aplicarCfgUI(){const c=getCfg();document.getElementById('badge-loja').textContent=c.loja+' · Sistema';}
+
+/* ---------- Modal + Toast ---------- */
+let modalCb=null;
+function confirmar(titulo,texto,cb){document.getElementById('modal-titulo').textContent=titulo;document.getElementById('modal-texto').textContent=texto;modalCb=cb;document.getElementById('modalbg').classList.add('on');}
+function fecharModal(){document.getElementById('modalbg').classList.remove('on');modalCb=null;}
+document.getElementById('modal-ok').onclick=()=>{if(modalCb)modalCb();fecharModal();};
+document.getElementById('modalbg').onclick=e=>{if(e.target.id==='modalbg')fecharModal();};
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--vinho);color:var(--creme2);padding:13px 22px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(53,16,24,.3);z-index:100;opacity:0;transition:opacity .2s';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+/* ---------- Init ---------- */
+function carregar(){
+  const c=getCfg();
+  document.getElementById('cfg-loja').value=c.loja;
+  document.getElementById('cfg-margem').value=c.margem;
+  document.getElementById('cfg-cartao').value=c.cartao;
+  document.getElementById('cfg-pix').value=c.pix;
+  document.getElementById('cfg-arred').value=c.arred;
+  aplicarCfgUI();renderDashboard();renderTabela();previewPreco();
+}
+carregar();
+</script>
+</body>
+</html>
